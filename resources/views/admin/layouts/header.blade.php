@@ -15,6 +15,11 @@
           <!--begin::End Navbar Links-->
           <ul class="navbar-nav ms-auto">
             <!-- Notifications etc. removed for fresh POS build -->
+            <li class="nav-item">
+                <a class="nav-link" href="#" style="font-weight: bold;">
+                    <i class="bi bi-wallet2"></i> My Wallet: ${{ number_format(Auth::user()->wallets, 2) }}
+                </a>
+            </li>
           </ul>
           <!--end::End Navbar Links-->
         </div>
@@ -51,6 +56,7 @@
                   </a>
               </li>
 
+              @can('manage_users')
               <li class="nav-item">
                   <a href="{{ route('admin.admin.list') }}"
                     class="nav-link {{ request()->segment(2) == 'admin' && request()->segment(3) == 'list' ? 'active' : '' }}">
@@ -58,7 +64,9 @@
                       <p>Admin</p>
                   </a>
               </li>
+              @endcan
 
+              @can('manage_purchases')
               <li class="nav-item">
                   <a href="{{ route('admin.supplier.list') }}"
                     class="nav-link {{ request()->segment(2) == 'supplier' ? 'active' : '' }}">
@@ -66,7 +74,9 @@
                       <p>Suppliers</p>
                   </a>
               </li>
+              @endcan
 
+              @can('manage_purchases')
               <li class="nav-item">
                   <a href="{{ route('admin.purchase.list') }}"
                     class="nav-link {{ request()->segment(2) == 'purchase' || request()->segment(2) == 'purchase_detail' ? 'active' : '' }}">
@@ -74,7 +84,9 @@
                       <p>Purchases</p>
                   </a>
               </li>
+              @endcan
 
+              @can('manage_expenses')
               <li class="nav-item">
                   <a href="{{ route('admin.expense.list') }}"
                     class="nav-link {{ request()->segment(2) == 'expense' ? 'active' : '' }}">
@@ -82,7 +94,19 @@
                       <p>Expenses</p>
                   </a>
               </li>
+              @endcan
 
+              @can('manage_roles')
+              <li class="nav-item">
+                  <a href="{{ route('admin.role.list') }}"
+                    class="nav-link {{ request()->segment(2) == 'role' ? 'active' : '' }}">
+                      <i class="nav-icon bi bi-shield-lock"></i>
+                      <p>Roles & Permissions</p>
+                  </a>
+              </li>
+              @endcan
+
+              @can('manage_users')
               <li class="nav-item">
                   <a href="{{ route('admin.member.list') }}"
                     class="nav-link {{ request()->segment(2) == 'member' ? 'active' : '' }}">
@@ -90,7 +114,9 @@
                       <p>Members</p>
                   </a>
               </li>
+              @endcan
 
+              @can('manage_products')
               <li class="nav-item">
                   <a href="{{ route('admin.category.index') }}"
                     class="nav-link {{ request()->segment(2) == 'category' ? 'active' : '' }}">
@@ -106,6 +132,23 @@
                       <p>Products (AJAX)</p>
                   </a>
               </li>
+              @endcan
+              @can('manage_sales')
+              <li class="nav-item">
+                  <a href="{{ route('admin.sale.list') }}"
+                    class="nav-link {{ request()->segment(2) == 'sale' ? 'active' : '' }}">
+                      <i class="nav-icon bi bi-cart-check"></i>
+                      <p>Sales List</p>
+                  </a>
+              </li>
+              <li class="nav-item">
+                  <a href="{{ route('admin.sale_detail.list') }}"
+                    class="nav-link {{ request()->segment(2) == 'sale_detail' ? 'active' : '' }}">
+                      <i class="nav-icon bi bi-card-list"></i>
+                      <p>Sales Details</p>
+                  </a>
+              </li>
+              @endcan
               
               <li class="nav-item">
                   <a href="{{ route('admin.profile') }}"

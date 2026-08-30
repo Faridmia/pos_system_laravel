@@ -37,6 +37,15 @@
                         <input type="password" name="password" class="form-control">
                       </div>
                       <div class="mb-3">
+                        <label  class="form-label">Role</label>
+                        <select name="role_id" class="form-select" required>
+                          <option value="">Select Role</option>
+                          @foreach($roles as $role)
+                            <option value="{{ $role->id }}">{{ $role->name }}</option>
+                          @endforeach
+                        </select>
+                      </div>
+                      <div class="mb-3">
                         <label  class="form-label">Status</label>
                         <select name="status" class="form-select">
                           <option value="0">Active</option>

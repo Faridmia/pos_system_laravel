@@ -15,4 +15,16 @@ class Expense extends Model
         'description',
         'amount'
     ];
+
+    // Scopes
+    public function scopeToday($query)
+    {
+        return $query->whereDate('created_at', \Carbon\Carbon::today());
+    }
+
+    public function scopeThisMonth($query)
+    {
+        return $query->whereMonth('created_at', \Carbon\Carbon::now()->month)
+                     ->whereYear('created_at', \Carbon\Carbon::now()->year);
+    }
 }

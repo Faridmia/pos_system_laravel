@@ -17,4 +17,9 @@ class Member extends Model
         'address',
         'telefone'
     ];
+
+    public function sales()
+    {
+        return $this->hasMany(Sale::class, 'member_id', 'id');
+    }
 }

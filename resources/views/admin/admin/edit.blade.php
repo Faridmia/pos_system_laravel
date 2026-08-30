@@ -39,6 +39,15 @@
                         <p> Leave blank if you don't want to change the password</p>
                       </div>
                       <div class="mb-3">
+                        <label  class="form-label">Role</label>
+                        <select name="role_id" class="form-select" required>
+                          <option value="">Select Role</option>
+                          @foreach($roles as $role)
+                            <option value="{{ $role->id }}" {{ $getRecord->hasRole($role->name) ? 'selected' : '' }}>{{ $role->name }}</option>
+                          @endforeach
+                        </select>
+                      </div>
+                      <div class="mb-3">
                         <label  class="form-label">Status</label>
                         <select name="status" class="form-select">
                           <option value="0" {{ $getRecord->status == 0 ? 'selected' : '' }}>Active</option>

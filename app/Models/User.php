@@ -8,9 +8,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+use Spatie\Permission\Traits\HasRoles;
+
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     /**
      * The attributes that are mass assignable.
@@ -52,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'shipping_state',
         'shipping_postcode',
         'shipping_phone',
+        'wallets',
     ];
 
     /**
@@ -76,11 +79,21 @@ class User extends Authenticatable implements MustVerifyEmail
 
     static function getAdminList()
     {
-        return User::select('users.*')
+        $query = User::select('users.*')
             ->where('is_admin', 1)
-            ->where('is_delete', 0 )
-            ->orderBy('id', 'desc')
-            ->get();
+            ->where('is_delete', 0 );
+
+        if (!empty(request()->id)) {
+            $query->where('id', '=', request()->id);
+        }
+        if (!empty(request()->name)) {
+            $query->where('name', 'like', '%' . request()->name . '%');
+        }
+        if (!empty(request()->email)) {
+            $query->where('email', 'like', '%' . request()->email . '%');
+        }
+
+        return $query->orderBy('id', 'desc')->get();
     }
 
     public function getProfilePicUrl()
@@ -129,5 +142,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function shippingArea()
     {
         return $this->belongsTo(Area::class, 'shipping_area_id');
+    }
+
+    public function sales()
+    {
+        return $this->hasMany(Sale::class, 'user_id', 'id');
     }
 }

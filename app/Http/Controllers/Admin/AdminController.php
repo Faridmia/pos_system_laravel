@@ -21,6 +21,7 @@ class AdminController extends Controller
     public function create()
     {
         $data['header_title'] = 'Add Admin';   
+        $data['roles'] = \Spatie\Permission\Models\Role::all();
         return view('admin.admin.add', $data );
     }
 
@@ -31,6 +32,7 @@ class AdminController extends Controller
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6',
             'status' => 'required|in:0,1',
+            'role_id' => 'required|exists:roles,id',
         ]);
 
         // Create new admin user
@@ -42,12 +44,16 @@ class AdminController extends Controller
         $admin->status = $request->status;
         $admin->save();
 
+        $role = \Spatie\Permission\Models\Role::findById($request->role_id);
+        $admin->assignRole($role);
+
         return redirect()->route('admin.admin.list')->with('success', 'Admin created successfully');
     }
 
     public function edit($id)
     {
         $data['getRecord'] = User::findOrFail($id);
+        $data['roles'] = \Spatie\Permission\Models\Role::all();
         $data['header_title'] = 'Edit Admin';   
         return view('admin.admin.edit', $data );
     }
@@ -61,6 +67,7 @@ class AdminController extends Controller
             'email' => 'required|email|unique:users,email,' . $admin->id,
             'password' => 'nullable|min:6',
             'status' => 'required|in:0,1',
+            'role_id' => 'required|exists:roles,id',
         ]);
 
         // Update admin user
@@ -72,6 +79,9 @@ class AdminController extends Controller
         $admin->status = $request->status;
         $admin->save();
 
+        $role = \Spatie\Permission\Models\Role::findById($request->role_id);
+        $admin->syncRoles([$role]);
+
         return redirect()->route('admin.admin.list')->with('success', 'Admin updated successfully');
     }  
     
@@ -82,5 +92,26 @@ class AdminController extends Controller
         $admin->save();
 
         return redirect()->route('admin.admin.list')->with('success', 'Admin deleted successfully');
+    }
+
+    public function wallets($id)
+    {
+        $data['getRecord'] = User::findOrFail($id);
+        $data['header_title'] = 'Add Wallets';
+        return view('admin.admin.wallets', $data);
+    }
+
+    public function walletsUpdate(Request $request, $id)
+    {
+        $admin = User::findOrFail($id);
+        
+        $request->validate([
+            'wallets' => 'required|numeric',
+        ]);
+
+        $admin->wallets += $request->wallets;
+        $admin->save();
+
+        return redirect()->route('admin.admin.list')->with('success', 'Wallets successfully updated');
     }
 }
