@@ -1,0 +1,30 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $tables = ['users', 'products', 'sales', 'purchases', 'expenses', 'members', 'suppliers', 'cash_registers'];
+
+        foreach ($tables as $table_name) {
+            Schema::table($table_name, function (Blueprint $table) {
+                $table->integer('branch_id')->nullable()->after('id');
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        $tables = ['users', 'products', 'sales', 'purchases', 'expenses', 'members', 'suppliers', 'cash_registers'];
+
+        foreach ($tables as $table_name) {
+            Schema::table($table_name, function (Blueprint $table) {
+                $table->dropColumn('branch_id');
+            });
+        }
+    }
+};

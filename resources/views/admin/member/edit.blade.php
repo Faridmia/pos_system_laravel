@@ -37,8 +37,24 @@
                 </div>
 
                 <div class="form-group mb-3">
-                  <label>Address</label>
-                  <textarea class="form-control" name="address" placeholder="Enter Address">{{ old('address', $member->address) }}</textarea>
+                  <label>Email</label>
+                  <input type="email" class="form-control" name="email" value="{{ old('email', $member->email) }}" placeholder="Enter Email">
+                  <div style="color:red">{{ $errors->first('email') }}</div>
+                </div>
+
+                <div class="form-group mb-3">
+                  <label>Customer Group</label>
+                  <select class="form-control" name="customer_group_id">
+                    <option value="">Select Group</option>
+                    @foreach($customer_groups as $group)
+                      <option value="{{ $group->id }}" {{ old('customer_group_id', $member->customer_group_id) == $group->id ? 'selected' : '' }}>{{ $group->name }} ({{ $group->discount_percent }}% Discount)</option>
+                    @endforeach
+                  </select>
+                </div>
+
+                <div class="form-group mb-3">
+                  <label>Credit Limit</label>
+                  <input type="number" step="0.01" class="form-control" name="credit_limit" value="{{ old('credit_limit', $member->credit_limit) }}" placeholder="Enter Credit Limit">
                 </div>
               </div>
               <div class="card-footer">

@@ -7,17 +7,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Purchase extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Traits\HasBranch;
 
     protected $table = 'purchases';
 
     protected $fillable = [
+        'type',
+        'status',
         'supplier_id',
         'total_item',
         'price',
         'discount',
         'net_discount',
-        'total_price'
+        'total_price',
+        'paid_amount',
+        'due_amount'
     ];
 
     public function supplier()
@@ -28,5 +32,15 @@ class Purchase extends Model
     public function purchaseDetails()
     {
         return $this->hasMany(PurchaseDetail::class, 'purchase_id', 'id');
+    }
+
+    public function purchaseReturns()
+    {
+        return $this->hasMany(PurchaseReturn::class, 'purchase_id', 'id');
+    }
+
+    public function supplierPayments()
+    {
+        return $this->hasMany(SupplierPayment::class, 'purchase_id', 'id');
     }
 }

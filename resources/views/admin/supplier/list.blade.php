@@ -8,6 +8,7 @@
           <h3 class="mb-0">Supplier List</h3>
         </div>
         <div class="col-sm-6 text-end">
+          <a href="{{ route('admin.supplier.pdf_list') }}" class="btn btn-success me-2">Supplier PDF</a>
           <a href="{{ route('admin.supplier.add') }}" class="btn btn-primary">Add New Supplier</a>
         </div>
       </div>
@@ -99,8 +100,9 @@
                     <td>{{ $value->created_at }}</td>
                     <td>{{ $value->updated_at }}</td>
                     <td>
-                      <a href="{{ route('admin.supplier.edit', $value->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil-square"></i></a>
-                      <a href="{{ route('admin.supplier.delete', $value->id) }}" onclick="return confirm('Are you sure you want to delete?');" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></a>
+                      <a href="{{ route('admin.supplier.pdf_single', $value->id) }}" class="btn btn-primary btn-sm">PDF</a>
+                      <a href="{{ route('admin.supplier.edit', $value->id) }}" class="btn btn-success btn-sm">Edit</a>
+                      <a href="{{ route('admin.supplier.delete', $value->id) }}" onclick="return confirm('Are you sure you want to delete?');" class="btn btn-danger btn-sm">Delete</a>
                     </td>
                   </tr>
                   @empty

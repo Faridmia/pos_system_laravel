@@ -13,7 +13,8 @@ class SaleDetail extends Model
         'selling_price',
         'amount',
         'discount',
-        'subtotal'
+        'subtotal',
+        'returned_quantity'
     ];
 
     public function sale()

@@ -15,11 +15,21 @@
         <div class="col-sm-6">
           <h3 class="mb-0">Dashboard v1</h3>
         </div>
-        <div class="col-sm-6">
-          <ol class="breadcrumb float-sm-end">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-          </ol>
+        <div class="col-sm-6 text-end">
+          @if(Auth::user()->branch_id === null)
+          <form action="{{ route('admin.dashboard') }}" method="GET" class="d-inline-block">
+              <select name="branch_id" class="form-select form-select-sm" onchange="this.form.submit()" style="min-width: 200px;">
+                  <option value="">All Branches</option>
+                  @foreach($branches as $branch)
+                      <option value="{{ $branch->id }}" {{ request('branch_id') == $branch->id ? 'selected' : '' }}>
+                          {{ $branch->name }}
+                      </option>
+                  @endforeach
+              </select>
+          </form>
+          @else
+          <span class="badge bg-primary fs-6">{{ Auth::user()->branch->name ?? 'Assigned Branch' }}</span>
+          @endif
         </div>
       </div>
     </div>

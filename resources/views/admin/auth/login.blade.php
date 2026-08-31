@@ -3,7 +3,13 @@
   <!--begin::Head-->
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Login Page</title>
+    @php
+        $getSetting = \App\Models\Setting::first();
+    @endphp
+    <title>{{ !empty($getSetting->website_name) ? $getSetting->website_name : 'POS System' }} - Login</title>
+    @if(!empty($getSetting->favicon))
+        <link rel="icon" type="image/png" href="{{ $getSetting->getFaviconUrl() }}">
+    @endif
 
     <!--begin::Accessibility Meta Tags-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
@@ -63,14 +69,18 @@
   <!--begin::Body-->
   <body class="login-page bg-body-secondary">
     <div class="login-box">
-      <div class="login-logo">
-        <a href="#"><b>Admin Login</b></a>
-        
+      <div class="login-logo mb-4 text-center">
+        <a href="#" class="text-decoration-none">
+          @if(!empty($getSetting->logo))
+              <img src="{{ $getSetting->getLogoUrl() }}" alt="Logo" style="max-height: 50px; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto;">
+          @endif
+          <b class="fs-1 text-primary">{{ !empty($getSetting->website_name) ? $getSetting->website_name : 'POS System' }}</b>
+        </a>
       </div>
       <!-- /.login-logo -->
-      <div class="card">
-        <div class="card-body login-card-body">
-          <p class="login-box-msg">Sign in to start your session</p>
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body login-card-body p-4 rounded-4">
+          <h4 class="login-box-msg text-center fw-semibold mb-3">Sign In</h4>
           @include('admin.layouts._message')
           <form action="" method="post">
             {{ csrf_field() }}
@@ -106,8 +116,8 @@
           </form>
           <!-- /.social-auth-links -->
 
-          <p class="mb-1">
-            <a href="forgot-password.html">I forgot my password</a>
+          <p class="mb-1 text-center mt-3">
+            <a href="{{ route('admin.forgot') }}">I forgot my password</a>
           </p>
          
         </div>

@@ -46,6 +46,15 @@
                         </select>
                       </div>
                       <div class="mb-3">
+                        <label  class="form-label">Branch</label>
+                        <select name="branch_id" class="form-select">
+                          <option value="">None (Super Admin - All Branches)</option>
+                          @foreach($branches as $branch)
+                            <option value="{{ $branch->id }}">{{ $branch->name }}</option>
+                          @endforeach
+                        </select>
+                      </div>
+                      <div class="mb-3">
                         <label  class="form-label">Status</label>
                         <select name="status" class="form-select">
                           <option value="0">Active</option>

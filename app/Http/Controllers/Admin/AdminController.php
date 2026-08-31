@@ -22,6 +22,7 @@ class AdminController extends Controller
     {
         $data['header_title'] = 'Add Admin';   
         $data['roles'] = \Spatie\Permission\Models\Role::all();
+        $data['branches'] = \App\Models\Branch::where('status', 1)->get();
         return view('admin.admin.add', $data );
     }
 
@@ -33,6 +34,7 @@ class AdminController extends Controller
             'password' => 'required|min:6',
             'status' => 'required|in:0,1',
             'role_id' => 'required|exists:roles,id',
+            'branch_id' => 'nullable|exists:branches,id',
         ]);
 
         // Create new admin user
@@ -42,6 +44,7 @@ class AdminController extends Controller
         $admin->password = Hash::make($request->password);
         $admin->is_admin = 1; // Set as admin
         $admin->status = $request->status;
+        $admin->branch_id = $request->branch_id;
         $admin->save();
 
         $role = \Spatie\Permission\Models\Role::findById($request->role_id);
@@ -54,6 +57,7 @@ class AdminController extends Controller
     {
         $data['getRecord'] = User::findOrFail($id);
         $data['roles'] = \Spatie\Permission\Models\Role::all();
+        $data['branches'] = \App\Models\Branch::where('status', 1)->get();
         $data['header_title'] = 'Edit Admin';   
         return view('admin.admin.edit', $data );
     }
@@ -68,6 +72,7 @@ class AdminController extends Controller
             'password' => 'nullable|min:6',
             'status' => 'required|in:0,1',
             'role_id' => 'required|exists:roles,id',
+            'branch_id' => 'nullable|exists:branches,id',
         ]);
 
         // Update admin user
@@ -77,6 +82,7 @@ class AdminController extends Controller
             $admin->password = Hash::make($request->password);
         }
         $admin->status = $request->status;
+        $admin->branch_id = $request->branch_id;
         $admin->save();
 
         $role = \Spatie\Permission\Models\Role::findById($request->role_id);
@@ -113,5 +119,13 @@ class AdminController extends Controller
         $admin->save();
 
         return redirect()->route('admin.admin.list')->with('success', 'Wallets successfully updated');
+    }
+
+    public function pdfSingle($id)
+    {
+        $data['user'] = User::findOrFail($id);
+        
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.pdf.user_single', $data);
+        return $pdf->download('user_'.$id.'.pdf');
     }
 }

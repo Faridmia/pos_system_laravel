@@ -69,10 +69,13 @@
                   <tr>
                     <th><input type="checkbox" id="selectAll"></th>
                     <th>#</th>
-                    <th>Category Name</th>
+                    <th>Image</th>
+                    <th>Category</th>
                     <th>Product Code</th>
+                    <th>SKU</th>
                     <th>Name Product</th>
                     <th>Brand</th>
+                    <th>Unit</th>
                     <th>Purchase Price</th>
                     <th>Selling Price</th>
                     <th>Discount</th>
@@ -122,16 +125,40 @@
                 </select>
             </div>
             <div class="form-group mb-3">
-                <label>Product Code</label>
-                <input type="text" id="product_code" name="product_code" class="form-control" required>
+                <label>Brand</label>
+                <select id="brand_id" name="brand_id" class="form-control">
+                    <option value="">Select Brand</option>
+                    @foreach($brands as $brand)
+                        <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group mb-3">
+                <label>Unit</label>
+                <select id="unit_id" name="unit_id" class="form-control">
+                    <option value="">Select Unit</option>
+                    @foreach($units as $unit)
+                        <option value="{{ $unit->id }}">{{ $unit->name }} ({{ $unit->short_name }})</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label>Product Code</label>
+                    <input type="text" id="product_code" name="product_code" class="form-control" required>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label>SKU</label>
+                    <input type="text" id="sku" name="sku" class="form-control">
+                </div>
             </div>
             <div class="form-group mb-3">
                 <label>Name Product</label>
                 <input type="text" id="name_product" name="name_product" class="form-control" required>
             </div>
             <div class="form-group mb-3">
-                <label>Brand</label>
-                <input type="text" id="brand" name="brand" class="form-control">
+                <label>Image</label>
+                <input type="file" id="image" name="image" class="form-control" accept="image/*">
             </div>
             <div class="form-group mb-3">
                 <label>Purchase Price</label>
@@ -190,6 +217,11 @@
                     $.each(response.products, function (key, item) {
                         let catName = item.category ? item.category.category_name : '';
                         let prodCode = item.product_code ? item.product_code : '';
+                        let sku = item.sku ? item.sku : '';
+                        let brandName = item.brand ? item.brand.name : '';
+                        let unitName = item.unit ? item.unit.name : '';
+                        
+                        let imageUrl = item.image ? "{{ url('upload/product') }}/" + item.image : "{{ url('upload/no_image.png') }}";
                         
                         let created_at = new Date(item.created_at);
                         let created_formatted = created_at.getFullYear() + '-' + String(created_at.getMonth() + 1).padStart(2, '0') + '-' + String(created_at.getDate()).padStart(2, '0');
@@ -200,10 +232,13 @@
                         $('tbody').append('<tr>\
                             <td><input type="checkbox" class="rowCheckbox" value="' + item.id + '"></td>\
                             <td>' + count + '</td>\
+                            <td><img src="' + imageUrl + '" width="40" height="40" style="object-fit:cover; border-radius:4px;"></td>\
                             <td>' + catName + '</td>\
                             <td>' + prodCode + '</td>\
+                            <td>' + sku + '</td>\
                             <td>' + item.name_product + '</td>\
-                            <td>' + (item.brand ? item.brand : '') + '</td>\
+                            <td>' + brandName + '</td>\
+                            <td>' + unitName + '</td>\
                             <td>' + item.purchase_price + '</td>\
                             <td>' + item.selling_price + '</td>\
                             <td>' + item.discount + '</td>\
@@ -289,23 +324,15 @@
             var id = $('#product_id').val();
             var url = id ? "{{ url('admin/product/update') }}/" + id : "{{ route('admin.product.store') }}";
             
-            var data = {
-                'category_id': $('#category_id').val(),
-                'product_code': $('#product_code').val(),
-                'name_product': $('#name_product').val(),
-                'brand': $('#brand').val(),
-                'purchase_price': $('#purchase_price').val(),
-                'selling_price': $('#selling_price').val(),
-                'discount': $('#discount').val(),
-                'stock': $('#stock').val(),
-                '_token': '{{ csrf_token() }}'
-            };
+            var formData = new FormData(this);
+            formData.append('_token', '{{ csrf_token() }}');
 
             $.ajax({
                 type: "POST",
                 url: url,
-                data: data,
-                dataType: "json",
+                data: formData,
+                processData: false,
+                contentType: false,
                 success: function (response) {
                     if (response.status == 200) {
                         $('#success_message').html('<div class="alert alert-success">' + response.message + '</div>');
@@ -328,9 +355,11 @@
                     if (response.status == 200) {
                         $('#product_id').val(response.product.id);
                         $('#category_id').val(response.product.category_id);
+                        $('#brand_id').val(response.product.brand_id);
+                        $('#unit_id').val(response.product.unit_id);
+                        $('#sku').val(response.product.sku);
                         $('#product_code').val(response.product.product_code);
                         $('#name_product').val(response.product.name_product);
-                        $('#brand').val(response.product.brand);
                         $('#purchase_price').val(response.product.purchase_price);
                         $('#selling_price').val(response.product.selling_price);
                         $('#discount').val(response.product.discount);

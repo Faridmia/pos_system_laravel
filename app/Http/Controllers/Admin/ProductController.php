@@ -12,12 +12,14 @@ class ProductController extends Controller
     {
         $data['header_title'] = 'Product List';
         $data['categories'] = \App\Models\Category::all();
+        $data['brands'] = \App\Models\Brand::all();
+        $data['units'] = \App\Models\Unit::all();
         return view('admin.product.index', $data);
     }
 
     public function fetch(Request $request)
     {
-        $query = Product::with('category')->orderBy('id', 'desc');
+        $query = Product::with(['category', 'brand', 'unit'])->orderBy('id', 'desc');
 
         if ($request->has('search_category') && $request->search_category != '') {
             $query->where('category_id', $request->search_category);
@@ -41,9 +43,19 @@ class ProductController extends Controller
     {
         $request->validate([
             'name_product' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $product = Product::create($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('upload/product/'), $filename);
+            $data['image'] = $filename;
+        }
+
+        $product = Product::create($data);
 
         return response()->json([
             'status' => 200,
@@ -71,11 +83,25 @@ class ProductController extends Controller
     {
         $request->validate([
             'name_product' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
         $product = Product::find($id);
         if($product) {
-            $product->update($request->all());
+            $data = $request->all();
+            
+            if ($request->hasFile('image')) {
+                if (!empty($product->image) && file_exists(public_path('upload/product/'.$product->image))) {
+                    unlink(public_path('upload/product/'.$product->image));
+                }
+                $file = $request->file('image');
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $file->move(public_path('upload/product/'), $filename);
+                $data['image'] = $filename;
+            }
+
+            $product->update($data);
+            
             return response()->json([
                 'status' => 200,
                 'message' => 'Product Updated Successfully'

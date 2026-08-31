@@ -82,6 +82,43 @@ class SupplierController extends Controller
         return redirect()->back()->with('success', 'Supplier deleted successfully.');
     }
 
+    public function pdfList(Request $request)
+    {
+        $query = Supplier::orderBy('id', 'desc');
+
+        if (!empty($request->id)) {
+            $query->where('id', '=', $request->id);
+        }
+        if (!empty($request->name_supplier)) {
+            $query->where('name_supplier', 'like', '%' . $request->name_supplier . '%');
+        }
+        if (!empty($request->address)) {
+            $query->where('address', 'like', '%' . $request->address . '%');
+        }
+        if (!empty($request->telefone)) {
+            $query->where('telefone', 'like', '%' . $request->telefone . '%');
+        }
+        if (!empty($request->created_at)) {
+            $query->whereDate('created_at', '=', $request->created_at);
+        }
+        if (!empty($request->updated_at)) {
+            $query->whereDate('updated_at', '=', $request->updated_at);
+        }
+
+        $data['suppliers'] = $query->get();
+        
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.pdf.supplier_list', $data);
+        return $pdf->download('supplier_list.pdf');
+    }
+
+    public function pdfSingle($id)
+    {
+        $data['supplier'] = Supplier::findOrFail($id);
+        
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.pdf.supplier_single', $data);
+        return $pdf->download('supplier_'.$id.'.pdf');
+    }
+
     public function bulkAction(Request $request)
     {
         if ($request->bulk_action == 'delete' && !empty($request->ids)) {

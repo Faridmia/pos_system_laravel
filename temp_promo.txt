@@ -1,0 +1,74 @@
+    public function evaluatePromotions(Request $request)
+    {
+        $member_id = $request->member_id ?? 0;
+        $member = \App\Models\Member::find($member_id);
+        $customer_group_id = $member ? $member->customer_group_id : null;
+
+        // Clear existing promo conditions
+        \Cart::clearCartConditions();
+        
+        $promotions = \App\Models\Promotion::where('status', 1)
+            ->where('start_date', '<=', date('Y-m-d'))
+            ->where('end_date', '>=', date('Y-m-d'))
+            ->where(function($q) use ($customer_group_id) {
+                $q->whereNull('customer_group_id')
+                  ->orWhere('customer_group_id', $customer_group_id);
+            })
+            ->get();
+
+        $totalPromoDiscount = 0;
+        
+        foreach (\Cart::getContent() as $item) {
+            $product = \App\Models\Product::find($item->id);
+            if(!$product) continue;
+            
+            $itemDiscount = 0;
+            
+            // Check for applicable promotions for this item
+            foreach ($promotions as $promo) {
+                $apply = false;
+                if ($promo->target_type == 'all_products') {
+                    $apply = true;
+                } elseif ($promo->target_type == 'product' && $promo->target_id == $product->id) {
+                    $apply = true;
+                } elseif ($promo->target_type == 'category' && $promo->target_id == $product->category_id) {
+                    $apply = true;
+                }
+
+                if ($apply) {
+                    if ($promo->type == 'percentage') {
+                        $discount = ($item->price * $promo->discount_value / 100) * $item->quantity;
+                        $itemDiscount += $discount;
+                    } elseif ($promo->type == 'fixed') {
+                        $itemDiscount += $promo->discount_value * $item->quantity;
+                    } elseif ($promo->type == 'buy_x_get_y') {
+                        if ($item->quantity >= $promo->buy_x) {
+                            $freeItems = floor($item->quantity / ($promo->buy_x + $promo->get_y)) * $promo->get_y;
+                            // Also handle exact matches like buy 2 get 1, if qty is 3, 1 is free.
+                            // If buy 2, get 1. Total 3. Free 1. floor(3 / 3) * 1 = 1. Correct.
+                            $itemDiscount += $freeItems * $item->price;
+                        }
+                    }
+                }
+            }
+            
+            $totalPromoDiscount += $itemDiscount;
+        }
+
+        if ($totalPromoDiscount > 0) {
+            $condition = new \Darryldecode\Cart\CartCondition(array(
+                'name' => 'Promotion Discount',
+                'type' => 'promo',
+                'target' => 'subtotal',
+                'value' => '-'.$totalPromoDiscount,
+            ));
+            \Cart::condition($condition);
+        }
+
+        return response()->json([
+            'success' => true,
+            'subtotal' => \Cart::getSubTotal(),
+            'total' => \Cart::getTotal(),
+            'promo_discount' => $totalPromoDiscount
+        ]);
+    }

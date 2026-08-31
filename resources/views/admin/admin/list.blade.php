@@ -96,10 +96,10 @@
                                     {{ date('d-m-Y H:i:s', strtotime($value->updated_at)) }}
                                 </td>
                                 <td>
-                                    <a href="{{ route('admin.admin.edit', $value->id) }}" class="btn btn-sm btn-primary">Edit</a>
                                     <a href="{{ url('admin/admin/wallets/' . $value->id) }}" class="btn btn-sm btn-warning">Wallets</a>
-                                    <a href="{{ route('admin.admin.delete', $value->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this admin?')">Delete</a>    
-                                </td>
+                                    <a href="{{ route('admin.admin.pdf_single', $value->id) }}" class="btn btn-sm btn-info text-white">PDF</a>
+                                    <a href="{{ route('admin.admin.edit', $value->id) }}" class="btn btn-sm btn-primary">Edit</a>
+                                    <a href="{{ route('admin.admin.delete', $value->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this admin?')">Delete</a>
                             </tr>
                             @empty
                             <tr>

@@ -8,6 +8,7 @@
           <h3 class="mb-0">Member List</h3>
         </div>
         <div class="col-sm-6 text-end">
+          <a href="{{ route('admin.member.pdf_list') }}" class="btn btn-success me-2">Member PDF</a>
           <a href="{{ route('admin.member.add') }}" class="btn btn-primary">Add New Member</a>
         </div>
       </div>
@@ -104,7 +105,8 @@
                     <th>Code Member</th>
                     <th>Name Member</th>
                     <th>Telephone</th>
-                    <th>Address</th>
+                    <th>Customer Group</th>
+                    <th>Due Balance</th>
                     <th>Created At</th>
                     <th>Action</th>
                   </tr>
@@ -117,11 +119,21 @@
                     <td>{{ $value->code_member }}</td>
                     <td>{{ $value->name_member }}</td>
                     <td>{{ $value->telefone }}</td>
-                    <td>{{ $value->address }}</td>
+                    <td>
+                        @if($value->customer_group_id && $value->group)
+                            <span class="badge bg-primary">{{ $value->group->name }}</span>
+                        @else
+                            <span class="text-muted">None</span>
+                        @endif
+                    </td>
+                    <td class="{{ $value->due_balance > 0 ? 'text-danger font-weight-bold' : '' }}">
+                        ${{ number_format($value->due_balance, 2) }}
+                    </td>
                     <td>{{ date('d-m-Y H:i A', strtotime($value->created_at)) }}</td>
                     <td>
-                      <a href="{{ route('admin.member.edit', $value->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil-square"></i></a>
-                      <a href="{{ route('admin.member.delete', $value->id) }}" onclick="return confirm('Are you sure you want to delete?');" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></a>
+                      <a href="{{ route('admin.member.pdf_single', $value->id) }}" class="btn btn-primary btn-sm">PDF</a>
+                      <a href="{{ route('admin.member.edit', $value->id) }}" class="btn btn-success btn-sm">Edit</a>
+                      <a href="{{ route('admin.member.delete', $value->id) }}" onclick="return confirm('Are you sure you want to delete?');" class="btn btn-danger btn-sm">Delete</a>
                     </td>
                   </tr>
                   @empty

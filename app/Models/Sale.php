@@ -7,13 +7,24 @@ use Illuminate\Database\Eloquent\Model;
 
 class Sale extends Model
 {
+    use HasFactory, \App\Models\Traits\HasBranch;
+
+    protected $table = 'sales';
+
     protected $fillable = [
         'member_id',
         'total_item',
         'total_price',
         'discount',
         'accepted',
-        'user_id'
+        'user_id',
+        'tax_amount',
+        'payment_method',
+        'tendered_amount',
+        'change_amount',
+        'status',
+        'return_status',
+        'due_amount'
     ];
 
     public function member()
@@ -29,6 +40,16 @@ class Sale extends Model
     public function sale_details()
     {
         return $this->hasMany(SaleDetail::class, 'sales_id', 'id');
+    }
+
+    public function returns()
+    {
+        return $this->hasMany(SalesReturn::class, 'sale_id', 'id');
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(CustomerPayment::class, 'sale_id', 'id');
     }
 
     // Scopes

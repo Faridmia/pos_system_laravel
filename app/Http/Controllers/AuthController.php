@@ -33,6 +33,12 @@ class AuthController extends Controller
         ], $remember)) {
 
             $request->session()->regenerate();
+            
+            \App\Models\ActivityLog::create([
+                'user_id' => \Auth::id(),
+                'action' => 'Login',
+                'description' => 'User logged in successfully'
+            ]);
 
             return redirect()->route('admin.dashboard')
                 ->with('success', 'Login successful');
@@ -47,12 +53,77 @@ class AuthController extends Controller
 
     public function logout_admin(Request $request)
     {
+        if (\Auth::check()) {
+            \App\Models\ActivityLog::create([
+                'user_id' => \Auth::id(),
+                'action' => 'Logout',
+                'description' => 'User logged out'
+            ]);
+        }
+        
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');
+    }
+
+    public function adminForgotPassword()
+    {
+        return view('admin.auth.forgot');
+    }
+
+    public function adminSendResetLink(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+        ]);
+
+        $user = \App\Models\User::where('email', $request->email)->where('is_admin', 1)->first();
+        if (!$user) {
+            return back()->withErrors(['email' => 'We can\'t find a user with that email address.']);
+        }
+
+        $status = \Illuminate\Support\Facades\Password::broker()->sendResetLink(
+            $request->only('email')
+        );
+
+        return $status === \Illuminate\Support\Facades\Password::RESET_LINK_SENT
+            ? back()->with('success', __($status))
+            : back()->withErrors(['email' => __($status)]);
+    }
+
+    public function adminResetPasswordForm(Request $request, $token)
+    {
+        return view('admin.auth.reset', [
+            'token' => $token,
+            'email' => $request->email
+        ]);
+    }
+
+    public function adminResetPasswordUpdate(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email|exists:users,email',
+            'password' => 'required|min:6|confirmed',
+        ]);
+
+        $status = \Illuminate\Support\Facades\Password::broker()->reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => \Illuminate\Support\Facades\Hash::make($password)
+                ])->setRememberToken(\Illuminate\Support\Str::random(60));
+
+                $user->save();
+            }
+        );
+
+        return $status === \Illuminate\Support\Facades\Password::PASSWORD_RESET
+            ? redirect()->route('admin.login')->with('success', 'Your password has been reset successfully! You can now log in.')
+            : back()->withErrors(['email' => __($status)]);
     }
 
     public function userRegister(Request $request)
