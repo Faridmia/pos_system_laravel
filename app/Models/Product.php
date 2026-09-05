@@ -31,6 +31,11 @@ class Product extends Model
         return $this->hasMany(StockMovement::class, 'product_id', 'id');
     }
 
+    public function batches()
+    {
+        return $this->hasMany(ProductBatch::class, 'product_id', 'id');
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class, 'category_id', 'id');

@@ -415,17 +415,59 @@ class PosController extends Controller
             }
         }
 
-        foreach (Cart::getContent() as $item) {
-            $saleDetail = new SaleDetail;
-            $saleDetail->sales_id = $sale->id;
-            $saleDetail->product_id = $item->id;
-            $saleDetail->price = $item->price;
-            $saleDetail->qty = $item->quantity;
-            $saleDetail->total_price = $item->price * $item->quantity;
-            $saleDetail->save();
+        $setting = \App\Models\Setting::first();
 
-            // Deduct Stock
+        foreach (Cart::getContent() as $item) {
+            $remaining_qty = $item->quantity;
             $product = Product::find($item->id);
+            
+            if ($setting && $setting->module_pharmacy) {
+                // FEFO Batch Deduction
+                $batches = \App\Models\ProductBatch::where('product_id', $item->id)
+                            ->where('stock', '>', 0)
+                            ->orderBy('expiry_date', 'asc')
+                            ->get();
+                
+                foreach ($batches as $batch) {
+                    if ($remaining_qty <= 0) break;
+                    
+                    $deduct_qty = min($batch->stock, $remaining_qty);
+                    $batch->stock -= $deduct_qty;
+                    $batch->save();
+                    
+                    $saleDetail = new SaleDetail;
+                    $saleDetail->sales_id = $sale->id;
+                    $saleDetail->product_id = $item->id;
+                    $saleDetail->selling_price = $item->price;
+                    $saleDetail->amount = $deduct_qty;
+                    $saleDetail->subtotal = $item->price * $deduct_qty;
+                    $saleDetail->product_batch_id = $batch->id;
+                    $saleDetail->save();
+                    
+                    $remaining_qty -= $deduct_qty;
+                }
+                
+                // If there's still remaining qty (stock mismatch), just create a detail without batch
+                if ($remaining_qty > 0) {
+                    $saleDetail = new SaleDetail;
+                    $saleDetail->sales_id = $sale->id;
+                    $saleDetail->product_id = $item->id;
+                    $saleDetail->selling_price = $item->price;
+                    $saleDetail->amount = $remaining_qty;
+                    $saleDetail->subtotal = $item->price * $remaining_qty;
+                    $saleDetail->save();
+                }
+            } else {
+                $saleDetail = new SaleDetail;
+                $saleDetail->sales_id = $sale->id;
+                $saleDetail->product_id = $item->id;
+                $saleDetail->selling_price = $item->price;
+                $saleDetail->amount = $item->quantity;
+                $saleDetail->subtotal = $item->price * $item->quantity;
+                $saleDetail->save();
+            }
+
+            // Deduct Main Stock
             if ($product) {
                 $product->stock = $product->stock - $item->quantity;
                 $product->save();
@@ -441,9 +483,7 @@ class PosController extends Controller
     public function invoice($id)
     {
         $data['sale'] = Sale::with(['member', 'user', 'sale_details.product'])->findOrFail($id);
-        
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.pdf.invoice', $data);
-        return $pdf->stream('invoice_'.$id.'.pdf'); // Stream to show in browser for printing
+        return view('admin.pos.receipt', $data);
     }
     public function quickView($id)
     {

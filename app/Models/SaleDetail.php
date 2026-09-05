@@ -14,8 +14,14 @@ class SaleDetail extends Model
         'amount',
         'discount',
         'subtotal',
-        'returned_quantity'
+        'returned_quantity',
+        'product_batch_id'
     ];
+
+    public function productBatch()
+    {
+        return $this->belongsTo(ProductBatch::class, 'product_batch_id', 'id');
+    }
 
     public function sale()
     {

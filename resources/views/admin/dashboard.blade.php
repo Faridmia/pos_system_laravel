@@ -3,6 +3,81 @@
 @section('style')
 <!-- jsVectorMap -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css" integrity="sha256-+uGLJ5+RoOs1k/9F3x3e30B580rE963uK1FzT0u749T=" crossorigin="anonymous">
+<style>
+  /* Premium Dashboard Styling */
+  .premium-card {
+    border-radius: 16px;
+    padding: 24px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+    display: block;
+    text-decoration: none;
+    z-index: 1;
+  }
+  .premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+  }
+  .premium-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    z-index: -1;
+  }
+  .premium-card h3 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    letter-spacing: -1px;
+  }
+  .premium-card p {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0;
+    opacity: 0.9;
+  }
+  .premium-icon-wrapper {
+    width: 60px;
+    height: 60px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    backdrop-filter: blur(5px);
+  }
+  .grad-primary { background: linear-gradient(135deg, #4e73df 0%, #224abe 100%); }
+  .grad-success { background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%); }
+  .grad-warning { background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%); }
+  .grad-danger { background: linear-gradient(135deg, #e74a3b 0%, #be2617 100%); }
+  .grad-info { background: linear-gradient(135deg, #36b9cc 0%, #258391 100%); }
+  .grad-secondary { background: linear-gradient(135deg, #858796 0%, #60616f 100%); }
+  
+  .premium-chart-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+  }
+  .premium-chart-card .card-header {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    padding: 20px 24px;
+  }
+  .premium-chart-card .card-title {
+    font-weight: 700;
+    color: #495057;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -13,7 +88,7 @@
     <div class="container-fluid">
       <div class="row">
         <div class="col-sm-6">
-          <h3 class="mb-0">Dashboard v1</h3>
+          <h3 class="mb-0">Business Overview</h3>
         </div>
         <div class="col-sm-6 text-end">
           @if(Auth::user()->branch_id === null)
@@ -40,89 +115,89 @@
   <div class="app-content">
     <div class="container-fluid">
       <!-- Info boxes -->
-      <div class="row">
-        <div class="col-lg-3 col-6">
-          <!-- small box -->
-          <div class="small-box text-bg-primary" style="background-color: #17a2b8 !important; color: #fff !important;">
-            <div class="inner">
-              <h3>{{ $total_sales }}</h3>
-              <p>Total Orders</p>
+      <div class="row mb-4">
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+          <a href="{{ route('admin.sale.list') }}" class="premium-card grad-primary">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p>Total Orders</p>
+                <h3>{{ $total_sales }}</h3>
+              </div>
+              <div class="premium-icon-wrapper">
+                <i class="bi bi-cart3"></i>
+              </div>
             </div>
-            <i class="small-box-icon bi bi-cart"></i>
-            <a href="{{ route('admin.sale.list') }}" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-              More info <i class="bi bi-link-45deg"></i>
-            </a>
-          </div>
+          </a>
         </div>
         
-        <div class="col-lg-3 col-6">
-          <!-- small box -->
-          <div class="small-box text-bg-success">
-            <div class="inner">
-              <h3>{{ $total_products }}</h3>
-              <p>Total Products</p>
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+          <a href="{{ route('admin.product.index') }}" class="premium-card grad-success">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p>Total Products</p>
+                <h3>{{ $total_products }}</h3>
+              </div>
+              <div class="premium-icon-wrapper">
+                <i class="bi bi-box-seam"></i>
+              </div>
             </div>
-            <i class="small-box-icon bi bi-bar-chart-fill"></i>
-            <a href="{{ route('admin.product.index') }}" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-              More info <i class="bi bi-link-45deg"></i>
-            </a>
-          </div>
+          </a>
         </div>
         
-        <div class="col-lg-3 col-6">
-          <!-- small box -->
-          <div class="small-box text-bg-warning">
-            <div class="inner">
-              <h3>{{ $total_members }}</h3>
-              <p>Total Members</p>
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+          <a href="{{ route('admin.member.list') }}" class="premium-card grad-warning">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p>Total Members</p>
+                <h3>{{ $total_members }}</h3>
+              </div>
+              <div class="premium-icon-wrapper">
+                <i class="bi bi-people"></i>
+              </div>
             </div>
-            <i class="small-box-icon bi bi-person-plus-fill"></i>
-            <a href="{{ route('admin.member.list') }}" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">
-              More info <i class="bi bi-link-45deg"></i>
-            </a>
-          </div>
+          </a>
         </div>
         
-        <div class="col-lg-3 col-6">
-          <!-- small box -->
-          <div class="small-box text-bg-danger">
-            <div class="inner">
-              <h3>${{ number_format($total_expenses, 2) }}</h3>
-              <p>Total Expenses</p>
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+          <a href="{{ route('admin.expense.list') }}" class="premium-card grad-danger">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p>Total Expenses</p>
+                <h3>${{ number_format($total_expenses, 2) }}</h3>
+              </div>
+              <div class="premium-icon-wrapper">
+                <i class="bi bi-graph-down-arrow"></i>
+              </div>
             </div>
-            <i class="small-box-icon bi bi-pie-chart-fill"></i>
-            <a href="{{ route('admin.expense.list') }}" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-              More info <i class="bi bi-link-45deg"></i>
-            </a>
-          </div>
+          </a>
         </div>
 
-        <div class="col-lg-3 col-6 mt-3">
-          <!-- small box -->
-          <div class="small-box text-bg-secondary">
-            <div class="inner">
-              <h3>${{ number_format($total_wallets, 2) }}</h3>
-              <p>Total Wallets</p>
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+          <a href="#" class="premium-card grad-secondary">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p>Total Wallets</p>
+                <h3>${{ number_format($total_wallets, 2) }}</h3>
+              </div>
+              <div class="premium-icon-wrapper">
+                <i class="bi bi-wallet2"></i>
+              </div>
             </div>
-            <i class="small-box-icon bi bi-wallet2"></i>
-            <a href="#" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-              More info <i class="bi bi-link-45deg"></i>
-            </a>
-          </div>
+          </a>
         </div>
 
-        <div class="col-lg-3 col-6 mt-3">
-          <!-- small box -->
-          <div class="small-box text-bg-info" style="color: #fff !important;">
-            <div class="inner">
-              <h3>{{ $total_suppliers }}</h3>
-              <p>Total Suppliers</p>
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+          <a href="{{ route('admin.supplier.list') }}" class="premium-card grad-info">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p>Total Suppliers</p>
+                <h3>{{ $total_suppliers }}</h3>
+              </div>
+              <div class="premium-icon-wrapper">
+                <i class="bi bi-truck"></i>
+              </div>
             </div>
-            <i class="small-box-icon bi bi-truck"></i>
-            <a href="{{ route('admin.supplier.list') }}" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-              More info <i class="bi bi-link-45deg"></i>
-            </a>
-          </div>
+          </a>
         </div>
 
       </div>
@@ -133,10 +208,10 @@
         <!-- Left col -->
         <section class="col-lg-7 connectedSortable">
             <!-- Custom tabs (Charts with tabs)-->
-            <div class="card mb-4">
+            <div class="card premium-chart-card mb-4">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="bi bi-bar-chart-line-fill me-1"></i>
+                        <i class="bi bi-bar-chart-line-fill text-primary me-1"></i>
                         Product Selling Value
                     </h3>
                 </div>
@@ -146,14 +221,14 @@
             </div>
 
             <!-- TABLE: LATEST SALES -->
-            <div class="card">
+            <div class="card premium-chart-card">
                 <div class="card-header border-transparent">
                     <h3 class="card-title">Recent Sales</h3>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                    <table class="table m-0">
-                        <thead>
+                    <table class="table table-borderless table-hover m-0">
+                        <thead class="table-light">
                         <tr>
                             <th>Sale ID</th>
                             <th>Member</th>

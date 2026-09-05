@@ -16,7 +16,10 @@ class PurchaseDetail extends Model
         'product_id',
         'purchase_price',
         'amount',
-        'subtotal'
+        'subtotal',
+        'batch_number',
+        'mfg_date',
+        'expiry_date'
     ];
 
     public function purchase()

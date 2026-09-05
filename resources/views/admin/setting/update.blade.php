@@ -77,6 +77,7 @@
                     <small class="text-muted">How many days until earned points expire?</small>
                   </div>
                 </div>
+                </div>
 
               </div>
               <div class="card-footer bg-transparent border-top-0 pb-4 px-4 text-end">

@@ -15,7 +15,24 @@ class Setting extends Model
         'favicon',
         'point_value',
         'points_per_dollar',
-        'point_expiry_days'
+        'point_expiry_days',
+        'module_pharmacy',
+        'module_restaurant',
+        'module_retail',
+        'module_grocery',
+        'module_fashion',
+        'module_electronics',
+        'module_hardware',
+        'module_wholesale',
+        'module_distributor',
+        'module_warehouse',
+        'module_service',
+        'module_repair',
+        'restaurant_table_count',
+        'restaurant_kot_printer_ip',
+        'pharmacy_expiry_alert_days',
+        'fashion_default_sizes',
+        'retail_default_tax_rate'
     ];
 
     public function getLogoUrl()

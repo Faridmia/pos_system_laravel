@@ -125,7 +125,8 @@
                                 <td>{{ date('d-m-Y', strtotime($value->created_at)) }}</td>
                                 <td>{{ date('d-m-Y', strtotime($value->updated_at)) }}</td>
                                 <td>
-                                    <a href="{{ route('admin.sale.details', $value->id) }}" class="btn btn-sm btn-warning">Sales Details</a>
+                                    <a href="{{ route('admin.pos.invoice', $value->id) }}" class="btn btn-sm btn-info" target="_blank">Print Invoice</a>
+                                    <a href="{{ route('admin.sale.details', $value->id) }}" class="btn btn-sm btn-warning">Details</a>
                                     <a href="{{ route('admin.sale.edit', $value->id) }}" class="btn btn-sm btn-success">Edit</a>
                                     <a href="{{ route('admin.sale.delete', $value->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this record? Note: This will also delete related sale details.')">Delete</a>    
                                 </td>

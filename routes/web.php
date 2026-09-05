@@ -175,6 +175,8 @@ Route::middleware(['web', 'admin'])->group(function () {
     // Settings Routes
     Route::get('/admin/setting', [\App\Http\Controllers\SettingController::class, 'show'])->name('admin.setting.update');
     Route::post('/admin/setting', [\App\Http\Controllers\SettingController::class, 'update']);
+    Route::get('/admin/setting/modules', [\App\Http\Controllers\SettingController::class, 'moduleSettings'])->name('admin.setting.modules');
+    Route::post('/admin/setting/modules', [\App\Http\Controllers\SettingController::class, 'updateModuleSettings'])->name('admin.setting.modules.update');
 
     Route::get('/admin/smtp', [\App\Http\Controllers\SmtpSettingController::class, 'show'])->name('admin.smtp.update');
     Route::post('/admin/smtp', [\App\Http\Controllers\SmtpSettingController::class, 'update']);
@@ -203,12 +205,20 @@ Route::middleware(['web', 'admin'])->group(function () {
     Route::get('/admin/inventory/alerts', [\App\Http\Controllers\Admin\InventoryController::class, 'alerts'])->name('admin.inventory.alerts');
     Route::get('/admin/inventory/valuation', [\App\Http\Controllers\Admin\InventoryController::class, 'valuationReport'])->name('admin.inventory.valuation');
     Route::get('/admin/inventory/opening-stock', [\App\Http\Controllers\Admin\InventoryController::class, 'openingStock'])->name('admin.inventory.opening_stock');
+    Route::post('admin/inventory/opening-stock', [\App\Http\Controllers\Admin\InventoryController::class, 'storeOpeningStock']);
+
+    // Batch Reports
+    Route::get('admin/inventory/batch-expired', [\App\Http\Controllers\Admin\BatchReportController::class, 'expiredReport'])->name('admin.inventory.batch_expired');
+    Route::get('admin/inventory/batch-near-expiry', [\App\Http\Controllers\Admin\BatchReportController::class, 'nearExpiryReport'])->name('admin.inventory.batch_near_expiry');
 
     // Sales Return
     Route::get('/admin/sales-return', [\App\Http\Controllers\Admin\SalesReturnController::class, 'index'])->name('admin.sales_return.index');
     Route::get('/admin/sales-return/create', [\App\Http\Controllers\Admin\SalesReturnController::class, 'create'])->name('admin.sales_return.create');
     Route::post('/admin/sales-return', [\App\Http\Controllers\Admin\SalesReturnController::class, 'store'])->name('admin.sales_return.store');
     Route::get('/admin/sales-return/report', [\App\Http\Controllers\Admin\SalesReturnController::class, 'report'])->name('admin.sales_return.report');
+
+    // Reports
+    Route::get('/admin/report/profit-loss', [\App\Http\Controllers\Admin\ReportController::class, 'profitLoss'])->name('admin.report.profit_loss');
 
     // Customer Group
     Route::get('/admin/customer-group', [\App\Http\Controllers\Admin\CustomerGroupController::class, 'index'])->name('admin.customer_group.index');

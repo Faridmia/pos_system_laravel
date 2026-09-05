@@ -54,4 +54,35 @@ class SettingController extends Controller
 
         return redirect()->back()->with('success', 'Website Settings updated successfully');
     }
+
+    public function moduleSettings()
+    {
+        $data['getRecord'] = \App\Models\Setting::first();
+        return view('admin.setting.module_settings', $data);
+    }
+
+    public function updateModuleSettings(Request $request)
+    {
+        $setting = \App\Models\Setting::first();
+        if (!$setting) {
+            $setting = new \App\Models\Setting;
+        }
+
+        $setting->module_pharmacy = $request->has('module_pharmacy') ? 1 : 0;
+        $setting->module_restaurant = $request->has('module_restaurant') ? 1 : 0;
+        $setting->module_retail = $request->has('module_retail') ? 1 : 0;
+        $setting->module_grocery = $request->has('module_grocery') ? 1 : 0;
+        $setting->module_fashion = $request->has('module_fashion') ? 1 : 0;
+        $setting->module_electronics = $request->has('module_electronics') ? 1 : 0;
+        $setting->module_hardware = $request->has('module_hardware') ? 1 : 0;
+        $setting->module_wholesale = $request->has('module_wholesale') ? 1 : 0;
+        $setting->module_distributor = $request->has('module_distributor') ? 1 : 0;
+        $setting->module_warehouse = $request->has('module_warehouse') ? 1 : 0;
+        $setting->module_service = $request->has('module_service') ? 1 : 0;
+        $setting->module_repair = $request->has('module_repair') ? 1 : 0;
+
+        $setting->save();
+
+        return redirect()->back()->with('success', 'Module Settings updated successfully');
+    }
 }

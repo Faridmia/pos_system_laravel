@@ -47,11 +47,30 @@
                 </div>
 
                 <div class="form-group row mb-3 align-items-center">
-                  <label class="col-sm-2 col-form-label">Amount</label>
+                  <label class="col-sm-2 col-form-label">Amount <span class="text-danger">*</span></label>
                   <div class="col-sm-10">
-                      <input type="number" class="form-control" name="amount" id="amount" value="{{ $detail->amount }}" required placeholder="Enter Amount">
+                      <input type="number" class="form-control" name="amount" id="amount" value="{{ $detail->amount }}" required>
                   </div>
                 </div>
+
+                @if(!empty($getSetting) && $getSetting->module_pharmacy)
+                <div class="form-group row mb-3 align-items-center">
+                  <label class="col-sm-2 col-form-label">Batch Number</label>
+                  <div class="col-sm-10">
+                      <input type="text" class="form-control" name="batch_number" id="batch_number" value="{{ $detail->batch_number }}" placeholder="Enter Batch Number (Optional)">
+                  </div>
+                </div>
+                <div class="form-group row mb-3 align-items-center">
+                  <label class="col-sm-2 col-form-label">Mfg Date</label>
+                  <div class="col-sm-4">
+                      <input type="date" class="form-control" name="mfg_date" id="mfg_date" value="{{ $detail->mfg_date }}">
+                  </div>
+                  <label class="col-sm-2 col-form-label text-end">Expiry Date</label>
+                  <div class="col-sm-4">
+                      <input type="date" class="form-control" name="expiry_date" id="expiry_date" value="{{ $detail->expiry_date }}">
+                  </div>
+                </div>
+                @endif
 
                 <div class="form-group row mb-3 align-items-center">
                   <label class="col-sm-2 col-form-label">Subtotal</label>

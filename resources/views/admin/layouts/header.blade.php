@@ -62,8 +62,12 @@
           <a href="{{ route('admin.dashboard') }}" class="brand-link" style="display: flex; align-items: center; justify-content: center; height: 100%; text-decoration: none;">
             @if(!empty($getSetting->logo))
                 <img src="{{ $getSetting->getLogoUrl() }}" alt="Logo" class="brand-image img-circle shadow-sm opacity-75" style="max-height: 33px; margin-right: 10px;">
+            @else
+                <div style="background: #0d6efd; color: white; border-radius: 8px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; margin-right: 12px; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.4);">
+                    <i class="bi bi-cash-stack" style="font-size: 1.5rem;"></i>
+                </div>
             @endif
-            <span class="brand-text font-weight-light" style="font-size: 1.1rem;">{{ !empty($getSetting->website_name) ? $getSetting->website_name : 'POS System' }}</span>
+            <span class="brand-text fw-bolder" style="font-size: 1.5rem; letter-spacing: 1px; color: #ffffff; text-shadow: 1px 1px 3px rgba(0,0,0,0.5);">CashDesk</span>
           </a>
           <!--end::Brand Link-->
         </div>
@@ -320,6 +324,27 @@
                               <i class="nav-icon bi bi-circle"></i><p>Print Barcodes</p>
                           </a>
                       </li>
+                      @if(!empty($getSetting) && $getSetting->module_pharmacy)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-capsule"></i><p>Batch & Expiry Mgmt</p>
+                          </a>
+                      </li>
+                      @endif
+                      @if(!empty($getSetting) && $getSetting->module_fashion)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-palette"></i><p>Sizes & Colors Matrix</p>
+                          </a>
+                      </li>
+                      @endif
+                      @if(!empty($getSetting) && $getSetting->module_electronics)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-phone"></i><p>IMEI & Serial Numbers</p>
+                          </a>
+                      </li>
+                      @endif
                   </ul>
               </li>
               @endcan
@@ -379,6 +404,25 @@
                               <i class="nav-icon bi bi-circle"></i><p>Opening Stock</p>
                           </a>
                       </li>
+                      @if(!empty($getSetting) && $getSetting->module_pharmacy)
+                      <li class="nav-item">
+                          <a href="{{ route('admin.inventory.batch_expired') }}" class="nav-link text-danger">
+                              <i class="nav-icon bi bi-exclamation-triangle"></i><p>Expired Stock Alert</p>
+                          </a>
+                      </li>
+                      <li class="nav-item">
+                          <a href="{{ route('admin.inventory.batch_near_expiry') }}" class="nav-link text-warning">
+                              <i class="nav-icon bi bi-clock-history"></i><p>Near Expiry Alert</p>
+                          </a>
+                      </li>
+                      @endif
+                      @if(!empty($getSetting) && $getSetting->module_warehouse)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-grid-3x3"></i><p>Bin & Rack Locations</p>
+                          </a>
+                      </li>
+                      @endif
                   </ul>
               </li>
               @endcan
@@ -418,9 +462,59 @@
                               <i class="nav-icon bi bi-circle"></i><p>Return Report</p>
                           </a>
                       </li>
+                      @if(!empty($getSetting) && $getSetting->module_restaurant)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-cup-hot"></i><p>Table Management</p>
+                          </a>
+                      </li>
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-receipt"></i><p>Kitchen Order Tickets</p>
+                          </a>
+                      </li>
+                      @endif
+                      @if(!empty($getSetting) && $getSetting->module_electronics)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-shield-check"></i><p>Warranty Management</p>
+                          </a>
+                      </li>
+                      @endif
+                      @if(!empty($getSetting) && $getSetting->module_wholesale)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-box-seam"></i><p>Bulk Orders (B2B)</p>
+                          </a>
+                      </li>
+                      @endif
+                      @if(!empty($getSetting) && $getSetting->module_distributor)
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-truck"></i><p>Delivery Routing</p>
+                          </a>
+                      </li>
+                      @endif
                   </ul>
               </li>
               @endcan
+
+              <li class="nav-item {{ request()->segment(2) == 'report' ? 'menu-open' : '' }}">
+                  <a href="#" class="nav-link {{ request()->segment(2) == 'report' ? 'active' : '' }}">
+                      <i class="nav-icon bi bi-pie-chart"></i>
+                      <p>
+                          Reports & Analytics
+                          <i class="nav-arrow bi bi-chevron-right"></i>
+                      </p>
+                  </a>
+                  <ul class="nav nav-treeview">
+                      <li class="nav-item">
+                          <a href="{{ route('admin.report.profit_loss') }}" class="nav-link {{ request()->segment(3) == 'profit-loss' ? 'active' : '' }}">
+                              <i class="nav-icon bi bi-circle"></i><p>Profit & Loss (P&L)</p>
+                          </a>
+                      </li>
+                  </ul>
+              </li>
               
               @can('manage_users')
               <li class="nav-item {{ in_array(request()->segment(2), ['pos', 'transaction']) ? 'menu-open' : '' }}">
@@ -460,6 +554,30 @@
                   </a>
               </li>
               @endcan
+              <!-- Repair Service Module -->
+              @if(!empty($getSetting) && $getSetting->module_repair)
+              <li class="nav-item">
+                  <a href="#" class="nav-link">
+                      <i class="nav-icon bi bi-tools"></i>
+                      <p>
+                          Repair Services
+                          <i class="nav-arrow bi bi-chevron-right"></i>
+                      </p>
+                  </a>
+                  <ul class="nav nav-treeview">
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-circle"></i><p>Repair Tickets</p>
+                          </a>
+                      </li>
+                      <li class="nav-item">
+                          <a href="#" class="nav-link">
+                              <i class="nav-icon bi bi-circle"></i><p>Device Status</p>
+                          </a>
+                      </li>
+                  </ul>
+              </li>
+              @endif
               
               <li class="nav-item {{ in_array(request()->segment(2), ['role', 'profile', 'smtp', 'setting']) ? 'menu-open' : '' }}">
                   <a href="#" class="nav-link {{ in_array(request()->segment(2), ['role', 'profile', 'smtp', 'setting']) ? 'active' : '' }}">
@@ -488,8 +606,13 @@
                           </a>
                       </li>
                       <li class="nav-item">
-                          <a href="{{ route('admin.setting.update') }}" class="nav-link {{ request()->segment(2) == 'setting' ? 'active' : '' }}">
+                          <a href="{{ route('admin.setting.update') }}" class="nav-link {{ request()->segment(2) == 'setting' && request()->segment(3) != 'modules' ? 'active' : '' }}">
                               <i class="nav-icon bi bi-circle"></i><p>Website Settings</p>
+                          </a>
+                      </li>
+                      <li class="nav-item">
+                          <a href="{{ route('admin.setting.modules') }}" class="nav-link {{ request()->segment(2) == 'setting' && request()->segment(3) == 'modules' ? 'active' : '' }}">
+                              <i class="nav-icon bi bi-circle"></i><p>Module Settings</p>
                           </a>
                       </li>
                   </ul>

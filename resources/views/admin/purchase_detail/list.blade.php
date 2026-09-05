@@ -54,6 +54,25 @@
                   </div>
                 </div>
 
+                @if(!empty($getSetting) && $getSetting->module_pharmacy)
+                <div class="form-group row mb-3 align-items-center">
+                  <label class="col-sm-2 col-form-label">Batch Number</label>
+                  <div class="col-sm-10">
+                      <input type="text" class="form-control" name="batch_number" id="batch_number" placeholder="Enter Batch Number (Optional)">
+                  </div>
+                </div>
+                <div class="form-group row mb-3 align-items-center">
+                  <label class="col-sm-2 col-form-label">Mfg Date</label>
+                  <div class="col-sm-4">
+                      <input type="date" class="form-control" name="mfg_date" id="mfg_date">
+                  </div>
+                  <label class="col-sm-2 col-form-label text-end">Expiry Date</label>
+                  <div class="col-sm-4">
+                      <input type="date" class="form-control" name="expiry_date" id="expiry_date">
+                  </div>
+                </div>
+                @endif
+
                 <div class="form-group row mb-3 align-items-center">
                   <label class="col-sm-2 col-form-label">Subtotal</label>
                   <div class="col-sm-10">
@@ -83,6 +102,10 @@
                     <th>Price (Per Unit)</th>
                     <th>Total Item (Amount)</th>
                     <th>Subtotal</th>
+                    @if(!empty($getSetting) && $getSetting->module_pharmacy)
+                    <th>Batch No</th>
+                    <th>Expiry</th>
+                    @endif
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -94,6 +117,10 @@
                     <td>{{ number_format($value->purchase_price, 2) }}</td>
                     <td>{{ $value->amount }}</td>
                     <td>{{ number_format($value->subtotal, 2) }}</td>
+                    @if(!empty($getSetting) && $getSetting->module_pharmacy)
+                    <td>{{ $value->batch_number }}</td>
+                    <td>{{ $value->expiry_date }}</td>
+                    @endif
                     <td>
                       <a href="{{ route('admin.purchase_detail.edit', $value->id) }}" class="btn btn-success btn-sm">Edit</a>
                       <a href="{{ route('admin.purchase_detail.delete', $value->id) }}" onclick="return confirm('Are you sure you want to delete?');" class="btn btn-danger btn-sm">Delete</a>

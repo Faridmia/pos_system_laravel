@@ -30,13 +30,38 @@ class PurchaseDetailController extends Controller
 
         $subtotal = $request->amount * $request->purchase_price;
 
-        PurchaseDetail::create([
+        $detail = PurchaseDetail::create([
             'purchase_id' => $purchase_id,
             'product_id' => $request->product_id,
             'amount' => $request->amount,
             'purchase_price' => $request->purchase_price,
-            'subtotal' => $subtotal
+            'subtotal' => $subtotal,
+            'batch_number' => $request->batch_number,
+            'mfg_date' => $request->mfg_date,
+            'expiry_date' => $request->expiry_date
         ]);
+
+        $setting = \App\Models\Setting::first();
+        if ($setting && $setting->module_pharmacy && !empty($request->batch_number)) {
+            $batch = \App\Models\ProductBatch::where('product_id', $request->product_id)
+                ->where('batch_number', $request->batch_number)
+                ->first();
+            
+            if ($batch) {
+                $batch->stock += $request->amount;
+                $batch->save();
+            } else {
+                \App\Models\ProductBatch::create([
+                    'product_id' => $request->product_id,
+                    'batch_number' => $request->batch_number,
+                    'mfg_date' => $request->mfg_date,
+                    'expiry_date' => $request->expiry_date,
+                    'stock' => $request->amount
+                ]);
+            }
+            
+            // Note: If the main Product stock needs to be updated, it should be done here or via existing inventory logic.
+        }
 
         $this->updatePurchaseTotals($purchase_id);
 
@@ -61,14 +86,54 @@ class PurchaseDetailController extends Controller
         ]);
 
         $detail = PurchaseDetail::findOrFail($id);
+        $old_amount = $detail->amount;
+        $old_batch_number = $detail->batch_number;
+
         $subtotal = $request->amount * $request->purchase_price;
 
         $detail->update([
             'product_id' => $request->product_id,
             'amount' => $request->amount,
             'purchase_price' => $request->purchase_price,
-            'subtotal' => $subtotal
+            'subtotal' => $subtotal,
+            'batch_number' => $request->batch_number,
+            'mfg_date' => $request->mfg_date,
+            'expiry_date' => $request->expiry_date
         ]);
+
+        $setting = \App\Models\Setting::first();
+        if ($setting && $setting->module_pharmacy) {
+            // Deduct old amount from old batch
+            if (!empty($old_batch_number)) {
+                $old_batch = \App\Models\ProductBatch::where('product_id', $detail->product_id)
+                    ->where('batch_number', $old_batch_number)
+                    ->first();
+                if ($old_batch) {
+                    $old_batch->stock -= $old_amount;
+                    $old_batch->save();
+                }
+            }
+
+            // Add new amount to new batch
+            if (!empty($request->batch_number)) {
+                $new_batch = \App\Models\ProductBatch::where('product_id', $request->product_id)
+                    ->where('batch_number', $request->batch_number)
+                    ->first();
+                
+                if ($new_batch) {
+                    $new_batch->stock += $request->amount;
+                    $new_batch->save();
+                } else {
+                    \App\Models\ProductBatch::create([
+                        'product_id' => $request->product_id,
+                        'batch_number' => $request->batch_number,
+                        'mfg_date' => $request->mfg_date,
+                        'expiry_date' => $request->expiry_date,
+                        'stock' => $request->amount
+                    ]);
+                }
+            }
+        }
 
         $this->updatePurchaseTotals($detail->purchase_id);
 
@@ -79,6 +144,18 @@ class PurchaseDetailController extends Controller
     {
         $detail = PurchaseDetail::findOrFail($id);
         $purchase_id = $detail->purchase_id;
+
+        $setting = \App\Models\Setting::first();
+        if ($setting && $setting->module_pharmacy && !empty($detail->batch_number)) {
+            $batch = \App\Models\ProductBatch::where('product_id', $detail->product_id)
+                ->where('batch_number', $detail->batch_number)
+                ->first();
+            if ($batch) {
+                $batch->stock -= $detail->amount;
+                $batch->save();
+            }
+        }
+
         $detail->delete();
 
         $this->updatePurchaseTotals($purchase_id);
